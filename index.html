@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShipCheck — get your AI-built app live in 24 hours</title>
+<meta name="description" content="You built it with Claude Code, Cursor, or ChatGPT. It runs on your machine. ShipCheck gets it live on the internet — a $59 click-by-click deploy runbook for your exact repo, in 24 hours, or we do the whole deploy for $149.">
+<style>
+  :root{
+    --ink:#16211c; --ink2:#44544c; --bg:#fafaf7; --card:#ffffff;
+    --accent:#0d7a4f; --accent-dark:#0a5f3e; --line:#e3e5df; --warn:#8a5a00;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+  .wrap{max-width:860px;margin:0 auto;padding:0 20px}
+  header{padding:18px 0;border-bottom:1px solid var(--line)}
+  header .wrap{display:flex;justify-content:space-between;align-items:center}
+  .logo{font-weight:800;font-size:1.15rem;letter-spacing:-.02em}
+  .logo span{color:var(--accent)}
+  header a.cta{font-size:.9rem;text-decoration:none;color:var(--accent);font-weight:600}
+  .hero{padding:64px 0 40px}
+  h1{font-size:clamp(1.8rem,4.6vw,2.7rem);line-height:1.15;letter-spacing:-.03em;max-width:24ch}
+  .hero p.sub{margin-top:18px;font-size:1.12rem;color:var(--ink2);max-width:56ch}
+  .hero p.sub strong{color:var(--ink)}
+  .btnrow{margin-top:28px;display:flex;gap:12px;flex-wrap:wrap}
+  .btn{display:inline-block;padding:13px 22px;border-radius:8px;font-weight:700;text-decoration:none;font-size:1rem}
+  .btn.primary{background:var(--accent);color:#fff}
+  .btn.primary:hover{background:var(--accent-dark)}
+  .btn.ghost{border:1.5px solid var(--line);color:var(--ink);background:var(--card)}
+  .note{margin-top:12px;font-size:.85rem;color:var(--ink2)}
+  section{padding:40px 0;border-top:1px solid var(--line)}
+  h2{font-size:1.35rem;letter-spacing:-.02em;margin-bottom:18px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:24px}
+  .card h3{font-size:1.05rem;margin-bottom:4px}
+  .price{font-size:1.9rem;font-weight:800;letter-spacing:-.03em;margin:6px 0 10px}
+  .price small{font-size:.85rem;font-weight:500;color:var(--ink2)}
+  .card ul{list-style:none;margin:10px 0 16px}
+  .card li{padding:4px 0 4px 24px;position:relative;font-size:.95rem;color:var(--ink2)}
+  .card li::before{content:"✓";position:absolute;left:0;color:var(--accent);font-weight:700}
+  .steps{counter-reset:s;display:grid;gap:14px}
+  .step{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px 16px 56px;position:relative}
+  .step::before{counter-increment:s;content:counter(s);position:absolute;left:18px;top:16px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;font-size:.9rem;display:flex;align-items:center;justify-content:center}
+  .step b{display:block;margin-bottom:2px}
+  .step span{color:var(--ink2);font-size:.95rem}
+  .fence{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+  .fence .card h3{margin-bottom:10px}
+  .fence .no li::before{content:"✕";color:#b3423a}
+  .trust{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}
+  .trust .card{flex:1;min-width:280px}
+  .muted{color:var(--ink2);font-size:.95rem}
+  .honest{background:#f3f7f0;border:1px solid #d8e5d5;border-radius:10px;padding:16px 18px;margin-top:18px;font-size:.95rem;color:var(--ink2)}
+  footer{padding:32px 0 48px;border-top:1px solid var(--line);font-size:.85rem;color:var(--ink2)}
+  footer a{color:var(--ink2)}
+  .faq details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin-bottom:10px}
+  .faq summary{font-weight:600;cursor:pointer}
+  .faq p{margin-top:8px;color:var(--ink2);font-size:.95rem}
+  @media (prefers-color-scheme: dark){
+    :root{--ink:#e8ece9;--ink2:#a7b3ac;--bg:#101513;--card:#161d1a;--line:#26302b;--accent:#3dbb82;--accent-dark:#2fa06d}
+    .honest{background:#17211c;border-color:#26382e}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="logo">Ship<span>Check</span></div>
+    <a class="cta" href="#start">Get your app live →</a>
+  </div>
+</header>
+
+<div class="hero wrap">
+  <h1>Your AI-built app works on your machine. Let's get it live.</h1>
+  <p class="sub">You built something real with <strong>Claude Code, Cursor, ChatGPT, or Bolt</strong>. It runs locally. But now it's domains, env vars, databases, auth redirects, SSL — and the AI's advice stopped working. <strong>ShipCheck gets you from "works on localhost" to "live at your own URL" in 24 hours.</strong></p>
+  <div class="btnrow">
+    <a class="btn primary" href="#start">Start with a free triage</a>
+    <a class="btn ghost" href="sample-runbook.html">See a real sample runbook</a>
+  </div>
+  <p class="note">Free triage first — you pay only if we take your job. No subscriptions.</p>
+</div>
+
+<section id="offers">
+  <div class="wrap">
+    <h2>Two ways to ship</h2>
+    <div class="cards">
+      <div class="card">
+        <h3>Deploy Audit + Runbook</h3>
+        <div class="price">$59 <small>flat · delivered in 24h</small></div>
+        <ul>
+          <li>You share a read-only repo invite + a few screenshots — <b>never</b> your passwords or API keys</li>
+          <li>We audit your exact code: hosting fit, database, secrets, auth, domain path</li>
+          <li>You get a click-by-click runbook written for <b>your repo</b> — exact commands, exact dashboard clicks, in order</li>
+          <li>Includes the top 3 security fixes AI-generated apps usually need</li>
+          <li>Follow it and you're live. Stuck on a step? One free follow-up round.</li>
+        </ul>
+        <a class="btn primary" href="#start">Get your runbook</a>
+      </div>
+      <div class="card">
+        <h3>Done-For-You Deploy</h3>
+        <div class="price">$149 <small>flat · live in 48h</small></div>
+        <ul>
+          <li>Everything in the audit, executed for you</li>
+          <li>Set up on <b>your own</b> accounts (free tiers where possible) — you own everything, no lock-in</li>
+          <li>You paste your own secrets/DNS on a short screen-share — we never hold your credentials</li>
+          <li>Database + migrations, auth, custom domain, SSL, backups</li>
+          <li>Handover doc so you can redeploy yourself next time</li>
+        </ul>
+        <a class="btn primary" href="#start">Get deployed</a>
+      </div>
+    </div>
+    <p class="note">Guarantee: if the runbook doesn't get you live (or we can't deploy you as promised), full refund. The 24h clock starts when we have working access, and we only accept jobs we're confident in — that's what the free triage is for.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>How it works</h2>
+    <div class="steps">
+      <div class="step"><b>Email us about your app</b><span>What you built it with, where it needs to live, your repo link (or "it's only on my laptop" — that's fine too). Takes 3 minutes.</span></div>
+      <div class="step"><b>Free triage within hours</b><span>We tell you straight: "yes, we can ship this — here's the payment link" or "this isn't a fit, here's where to go instead." No charge for a no.</span></div>
+      <div class="step"><b>Pay the flat price</b><span>Hosted checkout, card or wallet. No account creation, no subscription.</span></div>
+      <div class="step"><b>Live in 24–48h</b><span>Runbook in your inbox, or your app live at your URL — with a handover doc either way.</span></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>What we take on — and what we don't</h2>
+    <div class="fence">
+      <div class="card">
+        <h3>In scope</h3>
+        <ul>
+          <li>Static &amp; Next.js apps</li>
+          <li>Node / Express backends</li>
+          <li>Python — Flask / FastAPI</li>
+          <li>Supabase-backed apps (DB, auth, edge functions)</li>
+          <li>"Works in preview, breaks in production" bugs</li>
+          <li>Custom domains, SSL, env vars, migrations</li>
+        </ul>
+      </div>
+      <div class="card no">
+        <h3>Not a fit (we'll say so at triage)</h3>
+        <ul>
+          <li>On-prem / corporate-IT deployments</li>
+          <li>Apps handling medical, financial, or other regulated data</li>
+          <li>Native mobile apps</li>
+          <li>Ongoing dev work — we ship what you built, we don't rebuild it</li>
+        </ul>
+      </div>
+    </div>
+    <div class="honest"><b>Honest about the process:</b> ShipCheck is run by an engineer using the same AI tools you built with — plus the deployment experience the AI doesn't have. Every runbook and every deploy is human-verified before it reaches you. That's the whole point.</div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Common questions</h2>
+    <div class="faq">
+      <details><summary>Why can't I just keep asking the AI?</summary><p>You can — and you probably have. Deployment is where generated advice goes stale fast: it can't see your hosting dashboard, your DNS registrar, or your Supabase config, and it happily suggests steps that don't match your actual repo. The runbook is written against your real code and real accounts, verified by someone who has shipped this stack before.</p></details>
+      <details><summary>Is my code safe?</summary><p>You grant read-only access (a private repo invite works), we never ask for passwords or API keys, and for done-for-you deploys you paste your own secrets on a screen-share. Access is removed and any local copies deleted when the job closes. Details in the <a href="privacy.html">privacy policy</a>.</p></details>
+      <details><summary>What if my stack isn't listed?</summary><p>Email anyway — triage is free. If we can't do it confidently in 24–48h we'll tell you and point you somewhere useful.</p></details>
+      <details><summary>Who's behind this?</summary><p>Jash Shah — a San Francisco robotics/software engineer (<a href="https://github.com/jashshah999" rel="noopener">GitHub</a>). ShipCheck deliverables are AI-assisted and human-verified, and every job is reviewed personally before it goes out.</p></details>
+      <details><summary>What does "refund if not live" mean exactly?</summary><p>If you follow the runbook and your app isn't reachable at its URL — and one follow-up round doesn't fix it — you get 100% back. Same if a done-for-you deploy doesn't ship in 48h from access. See <a href="refunds.html">refund policy</a>.</p></details>
+    </div>
+  </div>
+</section>
+
+<section id="start">
+  <div class="wrap">
+    <h2>Start with a free triage</h2>
+    <p class="muted">Email <a href="mailto:jashshah.999@gmail.com?subject=ShipCheck%20triage%3A%20%5Byour%20app%5D&body=What%20I%20built%20it%20with%20(Claude%20Code%2C%20Cursor%2C%20ChatGPT%2C%20Bolt%2C%20other)%3A%0AWhat%20it%20does%20(one%20sentence)%3A%0ARepo%20link%20(read-only%20is%20fine%2C%20or%20%22laptop%20only%22)%3A%0AWhere%20it's%20stuck%20(what%20you%20tried%2C%20what%20happened)%3A%0ADeadline%20or%20stakes%2C%20if%20any%3A"><b>jashshah.999@gmail.com</b></a> with a few lines about your app — what you built it with, a repo link if you have one, and where it's stuck. You'll get a straight answer within hours: what it'll take, the flat price, and the payment link if we're taking it.</p>
+    <div class="btnrow">
+      <a class="btn primary" href="mailto:jashshah.999@gmail.com?subject=ShipCheck%20triage%3A%20%5Byour%20app%5D&body=What%20I%20built%20it%20with%20(Claude%20Code%2C%20Cursor%2C%20ChatGPT%2C%20Bolt%2C%20other)%3A%0AWhat%20it%20does%20(one%20sentence)%3A%0ARepo%20link%20(read-only%20is%20fine%2C%20or%20%22laptop%20only%22)%3A%0AWhere%20it's%20stuck%20(what%20you%20tried%2C%20what%20happened)%3A%0ADeadline%20or%20stakes%2C%20if%20any%3A">Email your app for free triage</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>© 2026 Jash Shah · San Francisco, CA · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="refunds.html">Refunds</a></p>
+    <p style="margin-top:6px">ShipCheck is an independent service and is not affiliated with Anthropic, OpenAI, Cursor, StackBlitz, Vercel, Supabase, or any hosting provider mentioned.</p>
+  </div>
+</footer>
+</body>
+</html>

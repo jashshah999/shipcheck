@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sample Deploy Runbook — ShipCheck</title>
+<style>
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;max-width:760px;margin:0 auto;padding:40px 20px;line-height:1.65;color:#16211c;background:#fafaf7}
+h1{letter-spacing:-.02em;line-height:1.2}h2{margin-top:34px;font-size:1.2rem;letter-spacing:-.01em}h3{margin-top:22px;font-size:1rem}
+p,li{color:#44544c}ol,ul{padding-left:24px}li{margin:6px 0}
+a{color:#0d7a4f}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;background:#eef0ea;border-radius:4px;padding:1px 5px}
+pre{background:#16211c;color:#dce4de;padding:14px 16px;border-radius:8px;overflow-x:auto;font-size:.85rem;line-height:1.5}
+pre code{background:none;color:inherit;padding:0}
+.tag{display:inline-block;background:#e7f2ec;color:#0a5f3e;border-radius:20px;padding:2px 12px;font-size:.8rem;font-weight:600;margin-right:6px}
+.finding{border-left:4px solid #b3423a;background:#fff;border-radius:0 8px 8px 0;padding:12px 16px;margin:12px 0}
+.finding.ok{border-left-color:#0d7a4f}
+.finding b{display:block}
+.finding p{font-size:.93rem;margin-top:2px}
+.callout{background:#f3f7f0;border:1px solid #d8e5d5;border-radius:10px;padding:14px 18px;margin:18px 0;font-size:.95rem;color:#44544c}
+@media (prefers-color-scheme: dark){
+body{color:#e8ece9;background:#101513}p,li{color:#a7b3ac}a{color:#3dbb82}
+code{background:#1d2622;color:#cfd8d2}.finding{background:#161d1a}
+.tag{background:#17301f;color:#3dbb82}.callout{background:#17211c;border-color:#26382e;color:#a7b3ac}
+}
+</style>
+</head>
+<body>
+<p><a href="index.html">← ShipCheck</a></p>
+<h1>Sample Deploy Runbook</h1>
+<p><span class="tag">Next.js 14</span><span class="tag">Supabase</span><span class="tag">Cloudflare Pages</span><span class="tag">$0/mo hosting</span></p>
+<p>This is a real ShipCheck runbook, written for a demo app so you can see exactly what you get for $59. The app: <b>TaskPilot</b>, a client-portal built with Claude Code — Next.js 14 (App Router) frontend, Supabase for the database and login. It ran fine with <code>npm run dev</code>; the owner got stuck at "how do I put this on the internet with my own domain."</p>
+<p>Your runbook looks like this, but for <em>your</em> repo: every command verified against your actual code, every dashboard click spelled out.</p>
+
+<h2>Part 1 — What the audit found</h2>
+<div class="finding"><b>🔴 Fix before going live: your secret admin key is in the browser bundle</b>
+<p><code>lib/supabase.js</code> reads <code>NEXT_PUBLIC_SUPABASE_SERVICE_ROLE_KEY</code>. Anything prefixed <code>NEXT_PUBLIC_</code> ships to every visitor's browser — with this key, anyone can read and delete your whole database. Step 3 fixes this (5 minutes).</p></div>
+<div class="finding"><b>🔴 Fix before going live: your database has no row security</b>
+<p>Row Level Security is off on the <code>tasks</code> and <code>clients</code> tables, so any logged-in user can read every other client's data. Step 4 turns it on with the two policies your app actually needs.</p></div>
+<div class="finding"><b>🔴 Fix before going live: <code>.env.local</code> is committed to the repo</b>
+<p>Your Supabase keys are in git history. Step 3 rotates them, so the leaked ones stop working.</p></div>
+<div class="finding ok"><b>🟢 Good news</b>
+<p>Your build passes cleanly (<code>next build</code> verified), no hardcoded <code>localhost</code> URLs outside env config, and your stack fits entirely on free tiers: Cloudflare Pages (hosting) + Supabase Free (database/auth) + your registrar's DNS = <b>$0/month</b>, no cold starts.</p></div>
+
+<h2>Part 2 — The runbook</h2>
+<p>Total time: about 45 minutes. Nothing here costs money except a domain if you don't own one yet (~$10/yr).</p>
+
+<h3>Step 1 · Create your Cloudflare account (5 min)</h3>
+<ol>
+<li>Go to <code>dash.cloudflare.com/sign-up</code> → sign up with your email. No credit card needed.</li>
+<li>Verify the email it sends you.</li>
+</ol>
+
+<h3>Step 2 · Prepare the repo (5 min)</h3>
+<pre><code># from your project folder
+echo ".env.local" >> .gitignore
+git rm --cached .env.local
+git commit -m "stop tracking env file"
+git push</code></pre>
+<p>This stops the secrets file from being uploaded anywhere new. (The old keys are still in git history — that's why Step 3 rotates them.)</p>
+
+<h3>Step 3 · Rotate keys &amp; remove the service key from the frontend (10 min)</h3>
+<ol>
+<li>Supabase dashboard → your project → <b>Settings → API</b> → under "Project API keys" click <b>Reset</b> on the <code>service_role</code> key. (Your app's <em>frontend</em> never needed it.)</li>
+<li>In <code>lib/supabase.js</code>, replace the client creation with the anon key only:</li>
+</ol>
+<pre><code>// lib/supabase.js  — browser-safe client
+import { createClient } from '@supabase/supabase-js'
+
+export const supabase = createClient(
+  process.env.NEXT_PUBLIC_SUPABASE_URL,
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY   // anon key is designed to be public
+)</code></pre>
+<ol start="3">
+<li>The one server-side admin call you have (the CSV export in <code>app/api/export/route.js</code>) keeps using the service key — but server-side only, via <code>process.env.SUPABASE_SERVICE_ROLE_KEY</code> (no <code>NEXT_PUBLIC_</code> prefix). You'll set that in Step 6.</li>
+<li>Commit: <code>git commit -am "move service key server-side" &amp;&amp; git push</code></li>
+</ol>
+
+<h3>Step 4 · Turn on Row Level Security (10 min)</h3>
+<p>Supabase dashboard → <b>SQL Editor</b> → New query → paste and run:</p>
+<pre><code>alter table tasks   enable row level security;
+alter table clients enable row level security;
+
+-- users see only their own client's rows
+create policy "own client tasks" on tasks
+  for all using (client_id in
+    (select client_id from memberships where user_id = auth.uid()));
+
+create policy "own client record" on clients
+  for select using (id in
+    (select client_id from memberships where user_id = auth.uid()));</code></pre>
+<p>Then log in as a test user and confirm the app still shows their tasks (it will — your queries already filter through the logged-in user).</p>
+
+<h3>Step 5 · Put the app on Cloudflare Pages (10 min)</h3>
+<ol>
+<li>Cloudflare dashboard → <b>Workers &amp; Pages → Create → Pages → Connect to Git</b> → authorize GitHub → pick <code>taskpilot</code>.</li>
+<li>Framework preset: <b>Next.js</b>. Build command and output are pre-filled — leave them.</li>
+<li>Click <b>Save and Deploy</b>. First build takes ~3 minutes and will FAIL — expected, the env vars aren't set yet. That's Step 6.</li>
+</ol>
+
+<h3>Step 6 · Environment variables (5 min)</h3>
+<p>Pages project → <b>Settings → Environment variables → Production</b> → add exactly these four (values from Supabase → Settings → API):</p>
+<pre><code>NEXT_PUBLIC_SUPABASE_URL        = https://YOURPROJECT.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY   = eyJ...   (anon / public)
+SUPABASE_SERVICE_ROLE_KEY       = eyJ...   (the NEW rotated one — mark "Encrypt")
+NEXT_PUBLIC_SITE_URL            = https://app.yourdomain.com</code></pre>
+<p>Then <b>Deployments → Retry deployment</b>. This one goes green. Your app is now live at <code>taskpilot.pages.dev</code> — check it.</p>
+
+<h3>Step 7 · Your own domain + SSL (5 min + DNS wait)</h3>
+<ol>
+<li>Pages project → <b>Custom domains → Set up a custom domain</b> → enter <code>app.yourdomain.com</code>.</li>
+<li>It shows you one CNAME record. Add it at your registrar (Namecheap: Domain List → Manage → Advanced DNS → Add record → CNAME, host <code>app</code>, value <code>taskpilot.pages.dev</code>).</li>
+<li>SSL is automatic. Usually live in 5–30 minutes.</li>
+</ol>
+
+<h3>Step 8 · Tell Supabase Auth about the new URL (3 min)</h3>
+<p>This is the one everyone misses — without it, login works locally and silently fails in production.</p>
+<ol>
+<li>Supabase → <b>Authentication → URL Configuration</b>.</li>
+<li>Site URL: <code>https://app.yourdomain.com</code>.</li>
+<li>Redirect URLs: add <code>https://app.yourdomain.com/**</code> and <code>https://taskpilot.pages.dev/**</code>.</li>
+</ol>
+
+<h3>Step 9 · Prove it works (5 min)</h3>
+<ul>
+<li>Open <code>https://app.yourdomain.com</code> in a private window → sign up as a new user → log out → log back in.</li>
+<li>Create a task → refresh → still there (database write confirmed).</li>
+<li>Try opening another client's task by URL → you get "not found" (RLS confirmed).</li>
+</ul>
+
+<h2>Part 3 — Redeploying &amp; keeping it healthy</h2>
+<ul>
+<li><b>To ship changes:</b> just <code>git push</code>. Cloudflare rebuilds automatically (~3 min). Nothing else to do.</li>
+<li><b>Backups:</b> Supabase Free keeps its own dailies, but they expire — the runbook's appendix includes a 5-line weekly <code>pg_dump</code> you can run from your laptop.</li>
+<li><b>Free-tier honesty:</b> Supabase Free pauses projects after 7 days with zero traffic; opening the app un-pauses it. If this app becomes your business, the $25/mo Supabase tier removes that — you'll know when it's time.</li>
+</ul>
+
+<div class="callout"><b>This is the $59 deliverable.</b> Yours is written for your repo, your stack, your registrar — with the security findings your code actually has. If a step doesn't work on your machine, you get a follow-up round; if it doesn't get you live, you get your money back. <a href="index.html#start">Send your app for a free triage →</a></div>
+</body>
+</html>
